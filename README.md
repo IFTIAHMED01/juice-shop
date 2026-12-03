@@ -1,10 +1,10 @@
-## README – SOFTWARE QUALITY ASSURANCE PROJECT
+# README – SOFTWARE QUALITY ASSURANCE PROJECT
 
 OWASP Juice Shop | CSE 534 – Software Quality Assurance
 
-Project overview
+## Project overview
 
-This project evaluates selected functional and non-functional aspects of OWASP Juice Shop v20.4.0-SNAPSHOT using unit, API, integration, Selenium, Playwright, and non-functional testing. The application was tested in GitHub Codespaces. Repository: <https://github.com/IFTIAHMED01/juice-shop>.
+OWASP Juice Shop is an intentionally vulnerable application. This project evaluates selected functional and non-functional aspects of OWASP Juice Shop v20.4.0-SNAPSHOT using unit, API, integration, Selenium, Playwright, and non-functional testing. The application was tested in GitHub Codespaces. Repository: <https://github.com/IFTIAHMED01/juice-shop>.
 
 ## Submission contents and related documents
 
@@ -16,7 +16,28 @@ Application: OWASP Juice Shop v20.4.0-SNAPSHOT. Environment: GitHub Codespaces (
 
 ## Application and test setup
 
-1\. Obtain the OWASP Juice Shop v20.4.0-SNAPSHOT source from the repository listed above and follow its setup instructions. 2. Start the application with npm start. 3. Confirm that it is available at <http://localhost:3000>. 4. Install the Python test dependencies with pip install -r requirements.txt. 5. For Playwright, install Chromium with playwright install chromium. 6. Run the required test suite using the commands below and in the relevant testing sections.
+1. Obtain the application source from the repository listed above and open the project in GitHub Codespaces. Run the commands from the application root. The submission ZIP contains the testing files, not the complete application source.
+2. Follow the application repository setup instructions. For a fresh checkout, install the application dependencies using `npm install` (follow any version-specific build instructions in the repository).
+3. Start the application in a terminal:
+
+   ```bash
+   npm start
+   ```
+
+4. Confirm that the application is running at <http://localhost:3000>.
+5. In a separate terminal, create and activate a Python virtual environment and install the testing dependencies:
+
+   ```bash
+   python -m venv .venv
+   source .venv/bin/activate
+   python -m pip install -r requirements.txt
+   python -m playwright install chromium
+   ```
+
+   If the virtual environment already exists, activate it instead of recreating it. If Chromium system dependencies are missing, use `python -m playwright install --with-deps chromium` where permissions allow.
+6. Run the required test suite using the commands below. For Selenium, check the browser path described in Section 4 before running the tests.
+
+The exact Git commit used for the recorded runs was not confirmed. The application version recorded in the project is v20.4.0-SNAPSHOT. The setup commands are intended for reproducing the tests; a fresh installation has not been verified here.
 
 ## Test-data preparation
 
@@ -33,17 +54,17 @@ Non-functional keyboard: python non_functional/nft04_keyboard_test.py
 Non-functional dropdown: python non_functional/nft04_dropdown_test.py  
 Non-functional response-time: python non_functional/nft05_server_response_test.py
 
-## Consolidated functional results
+## Consolidated automated test results
 
-All 30 functional test cases were executed (100% execution rate). Based on expected application behaviour, 28 passed and 2 failed (93.33% expected-behaviour pass rate). The two failures were API-05 and API-06, which exposed registration-validation defects DEF-01 and DEF-02. The original automated assertions reported all 30 scripts/assertions as passing, but the two API assertions did not enforce the expected validation outcome; therefore, they are counted as functional failures in the final report. The two defects remain open and were not fixed or retested.
+All 30 automated test cases were executed (100% execution rate). Based on expected application behaviour, 28 passed and 2 failed (93.33% expected-behaviour pass rate). The two failures were API-05 and API-06, which exposed registration-validation defects DEF-01 and DEF-02. The original automated assertions reported all 30 test cases as passing, but the two API assertions did not enforce the expected validation outcome; therefore, they are counted as expected-behaviour failures in the final report. The two defects remain open and were not fixed or retested.
 
 ## Non-functional results
 
 Five non-functional test IDs were documented across two quality attributes, representing four distinct checks: two performance checks and two accessibility checks. NFT-01 and NFT-02 use the same Lighthouse performance audit and are not separate audit executions. Code coverage was not measured, and the five-request TTFB check was not a load or stress test.
 
-## 1.API Testing
+## 1. API Testing
 
-### Overview
+#### Overview
 
 API testing was performed on the OWASP Juice Shop application to check whether different API endpoints were working as expected. The tests covered product information, product search, user login, user registration, and basket operations.
 
@@ -72,7 +93,7 @@ A total of 8 API test cases were created and executed. They covered:
 First, install the required libraries:
 
 ```
-pip install pytest requests
+python -m pip install -r requirements.txt
 ```
 
 Start the OWASP Juice Shop application and make sure it is running at:
@@ -89,6 +110,7 @@ pytest tests/api/ -v
 
 - Total test cases: 8
 - Executed: 8
+- Original pytest result: 8 passed, 0 failed
 - Passed against expected application behaviour: 6
 - Failed against expected application behaviour: 2 (API-05 and API-06)
 - Blocked: 0
@@ -97,11 +119,11 @@ pytest tests/api/ -v
 
 ### Additional Observation
 
-The original pytest execution reported 8 assertions passing because the API-05 and API-06 assertions did not verify that invalid registration inputs were rejected. When actual application behaviour was compared with the expected validation outcome, API-05 and API-06 failed: the application accepted the malformed email address and weak password and returned HTTP 201. These findings are recorded as DEF-01 (Medium severity/priority, provisional) and DEF-02 (High severity/priority, provisional); both remain open and were not fixed or retested.
+The original pytest execution reported 8 tests passing. API-05 and API-06 passed because their assertions verified the observed HTTP 201 responses, successfully reproducing the two validation weaknesses. When actual application behaviour was compared with the expected validation outcome, API-05 and API-06 failed: the application accepted the malformed email address and weak password and returned HTTP 201. These findings are recorded as DEF-01 (Medium severity/priority, provisional) and DEF-02 (High severity/priority, provisional); both remain open and were not fixed or retested.
 
 ## 2. Unit Testing
 
-## Overview
+### Overview
 
 Unit testing was performed on selected utility functions of the OWASP Juice Shop application to check whether they were producing the expected results. Different inputs were used to test the functions.
 
@@ -113,7 +135,7 @@ Unit testing was performed on selected utility functions of the OWASP Juice Shop
 
 ### Test Cases
 
-A total of 8 unit test cases were created. They covered:
+A total of 8 unit test cases were created across 7 utility functions. They covered:
 
 1. Checking the result of an empty query.
 2. Checking whether a valid HTTP URL is recognized.
@@ -136,7 +158,7 @@ npx vitest run tests/unit/utils.unit.test.ts
 
 The test cases were first executed individually to check their results. After that, all 8 test cases were run together as one complete test suite.
 
-**Test Results**
+### Test Results
 
 - Total test cases: 8
 - Individual test executions: 8 passed
@@ -150,9 +172,9 @@ The test cases were first executed individually to check their results. After th
 
 The individual test results and the complete suite execution were recorded. Supporting screenshots are available in the evidence/ and test-results/ directories.
 
-## **3.Integration Testing**
+## 3. Integration Testing
 
-### Overview
+#### Overview
 
 Integration testing was performed on the OWASP Juice Shop application to check whether different parts of the application were working properly together. The tests focused on payment card operations, checkout, order history, and handling invalid payment information.
 
@@ -177,7 +199,7 @@ A total of 4 integration test cases were created. They covered:
 Make sure the required libraries are installed:
 
 ```
-pip install pytest requests
+python -m pip install -r requirements.txt
 ```
 
 Start the OWASP Juice Shop application and make sure it is running at:
@@ -205,9 +227,9 @@ The test cases were first executed individually to check their results. After th
 
 The individual test results and complete suite execution were recorded. Supporting screenshots and results are available in the evidence/ and test-results/ directories.
 
-## 4.Selenium Testing
+## 4. Selenium Testing
 
-### Overview
+#### Overview
 
 I performed Selenium testing on the OWASP Juice Shop application to check some of its main features through automated browser testing. I used Python, Selenium WebDriver, and pytest to write and execute five test cases.
 
@@ -219,7 +241,7 @@ I performed Selenium testing on the OWASP Juice Shop application to check some o
 | Framework            | Selenium WebDriver 4.53.0              |
 | Programming Language | Python 3.14.2                          |
 | Test Runner          | pytest 9.2.0                           |
-| Browser              | Google Chrome 158.0.8127.36            |
+| Browser              | Playwright-managed Chromium (see setup)            |
 | Browser Mode         | Headless                               |
 | Environment          | GitHub Codespaces (Ubuntu 24.04.5 LTS) |
 
@@ -238,8 +260,16 @@ I implemented the following five test cases:
 I installed Selenium and pytest using:
 
 ```
-pip install pytest selenium
+python -m pip install -r requirements.txt
 ```
+
+The submitted Selenium fixture (`tests/selenium/conftest.py`) uses the following browser path:
+
+```
+/home/codespace/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome
+```
+
+Check that this file exists and that a compatible ChromeDriver is available to Selenium. If the path differs in a new Codespace, update the fixture to the installed Chromium executable and rerun the Selenium suite. The exact browser and driver versions used by this fixture during the recorded run were not confirmed.
 
 Before running the tests, I started the Juice Shop application:
 
@@ -310,13 +340,13 @@ pytest tests/selenium/test_juice_shop_selenium.py -v
 
 All five test cases passed during individual execution and also passed when I ran them together as a complete test suite.
 
-**5\. Playwright Testing**
+## 5. Playwright Testing
 
-**Overview**
+### Overview
 
 I performed Playwright testing on the OWASP Juice Shop application to check some of its main features through automated browser testing. I used Python, Playwright, and pytest to write and execute five test cases.
 
-**Testing Environment**
+### Testing Environment
 
 | **Component**        | **Details**           |
 | -------------------- | --------------------- |
@@ -328,7 +358,7 @@ I performed Playwright testing on the OWASP Juice Shop application to check some
 | Browser Mode         | Headless              |
 | Environment          | GitHub Codespaces     |
 
-**Test Cases**
+### Test Cases
 
 I implemented the following five test cases:
 
@@ -338,21 +368,27 @@ I implemented the following five test cases:
 4. PW-04: Verify Navigation Menu
 5. PW-05: Verify Product Search with No Matching Results
 
-**Installation and Setup**
+### Installation and Setup
 
 I installed Playwright and pytest using:
 
-pip install pytest-playwright
+```bash
+python -m pip install -r requirements.txt
+```
 
 I installed the Chromium browser using:
 
-playwright install chromium
+```bash
+python -m playwright install chromium
+```
 
 Before running the tests, I started the Juice Shop application:
 
+```bash
 npm start
+```
 
-**Test Execution**
+### Test Execution
 
 I first executed all five test cases individually to check their results. After confirming that each test passed, I ran all five together as a complete test suite.
 
@@ -360,35 +396,47 @@ I first executed all five test cases individually to check their results. After 
 
 **PW-01 – Verify Product Details**
 
+```bash
 pytest tests/playwright/test_juice_shop_playwright.py::test_product_details -v
+```
 
 **PW-02 – Verify Shopping Basket Opens**
 
+```bash
 pytest tests/playwright/test_juice_shop_playwright.py::test_shopping_basket_opens -v
+```
 
 **PW-03 – Verify Login Form Validation**
 
+```bash
 pytest tests/playwright/test_juice_shop_playwright.py::test_login_form_validation -v
+```
 
 **PW-04 – Verify Navigation Menu**
 
+```bash
 pytest tests/playwright/test_juice_shop_playwright.py::test_navigation_menu -v
+```
 
 **PW-05 – Verify Product Search with No Matching Results**
 
+```bash
 pytest tests/playwright/test_juice_shop_playwright.py::test_product_search_no_matching_results -v
+```
 
 **Full Test Suite Execution**
 
 After completing the individual executions, I ran all five test cases together:
 
+```bash
 pytest tests/playwright/test_juice_shop_playwright.py -v
+```
 
-**Test Files**
+### Test Files
 
-\- tests/playwright/test_juice_shop_playwright.py – Contains all five Playwright test functions.
+- tests/playwright/test_juice_shop_playwright.py – Contains all five Playwright test functions.
 
-**Test Results**
+### Test Results
 
 | **Description**                 | **Result**    |
 | ------------------------------- | ------------- |
@@ -404,11 +452,11 @@ All five test cases passed during individual execution and also passed when I ra
 
 ## 6. Non-Functional Testing
 
-### Overview
+#### Overview
 
 Non-Functional Testing was performed on the OWASP Juice Shop application to check its performance and accessibility. The testing focused on page performance, server response time, accessibility issues, and keyboard navigation.
 
-A total of five test cases (NFT-01 to NFT-05) were documented under two quality attributes: Performance and Accessibility.
+Five test IDs (NFT-01 to NFT-05) were documented under two quality attributes: Performance and Accessibility. They represent four distinct checks because NFT-01 and NFT-02 use the same audit.
 
 ### Tools Used
 
@@ -442,13 +490,13 @@ The following tools and packages were used for Non-Functional Testing:
 Install the required Python packages if they are not already installed:
 
 ```
-pip install pytest playwright
+python -m pip install -r requirements.txt
 ```
 
 Install the Playwright Chromium browser:
 
 ```
-playwright install chromium
+python -m playwright install chromium
 ```
 
 Start the OWASP Juice Shop application:
@@ -475,13 +523,13 @@ The following steps were followed to perform the Non-Functional Tests.
 4. Run a performance audit.
 5. Save the generated Lighthouse report and screenshot.
 
-**NFT-02: Page Loading Speed and Core Web Vitals**
+**NFT-02: Page Loading Performance Metrics**
 
 1. Review the Lighthouse performance results.
 2. Check the First Contentful Paint (FCP), Largest Contentful Paint (LCP), Speed Index, Total Blocking Time (TBT), and Cumulative Layout Shift (CLS).
 3. Record the measurements and save the results.
 
-Note: NFT-01 and NFT-02 use the same Lighthouse performance audit and report. NFT-02 documents the page-loading and Core Web Vitals measurements from that audit; it was not a separate Lighthouse execution.
+Note: NFT-01 and NFT-02 use the same Lighthouse performance audit and report. NFT-02 documents the page-loading performance measurements from that audit; it was not a separate Lighthouse execution.
 
 **NFT-03: Application Accessibility Using Lighthouse**
 
@@ -533,13 +581,16 @@ The script opened the application using Playwright and collected five HTTP respo
 
 | **Metric**                  | **Result**     |
 | --------------------------- | -------------- |
-| Total Documented Test Cases | 5              |
-| Total Executed Test Cases   | 5              |
+| Total Documented Test IDs | 5              |
+| Total Executed Test IDs   | 5              |
+| Distinct Non-functional Checks | 4 |
 | Needs Improvement           | 3              |
 | Completed with Observations | 2              |
 | Blocked Test Cases          | 0              |
 | Execution Rate              | 100%           |
-| Pass Rate                   | Not Calculated |
+| Pass Rate                   | N/A |
+
+All five test IDs were executed. A pass rate was not calculated because the tests used measurements and observations rather than predefined pass/fail criteria.
 
 ### Additional Observations
 
@@ -551,10 +602,12 @@ The script opened the application using Playwright and collected five HTTP respo
 
 ### Test Evidence
 
-The following evidence files were collected during testing:
+The following evidence files were collected during testing. Reports and scripts are in `non_functional/`, and additional screenshots and report copies are in `evidence/Non-Functional Testing/`.
 
-- lighthouse-performance.html
+- lighthouse-performance-final.report.html
+- lighthouse-performance-final.report.json
 - lighthouse-accessibility.html
+- lighthouse-accessibility.json
 - NFT-01_NFT-02_Performance_Results.png
 - NFT-03_Accessibility_Result.png
 - NFT-04_Keyboard_Navigation.png
